@@ -1,0 +1,177 @@
+/* Jetspace Institute — noir theme */
+
+:root {
+  --jet-void: #080706;
+  --jet-ink: #F2EEE6;
+  --jet-ink-dim: #E0DBD0;
+  --jet-link: #B9A0E8;
+  --jet-accent: #D4895A;
+  --page-pad: clamp(1.5rem, 6vw, 4rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  position: relative;
+  min-height: 100%;
+  min-height: 100dvh;
+  width: 100%;
+  background: var(--jet-void);
+  color: var(--jet-ink);
+  font-family: "TeX Gyre Pagella", "Palatino Linotype", Palatino, "Book Antiqua",
+    "Iowan Old Style", "Apple Garamond", Baskerville, Georgia, serif;
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.2rem);
+  line-height: 1.65;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* Full-viewport vignette — spans the entire site, eases into the center */
+.vignette {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle farthest-corner at 50% 50%,
+    rgba(8, 7, 6, 0) 0%,
+    rgba(8, 7, 6, 0.04) 16%,
+    rgba(8, 7, 6, 0.12) 32%,
+    rgba(8, 7, 6, 0.26) 48%,
+    rgba(8, 7, 6, 0.44) 64%,
+    rgba(8, 7, 6, 0.64) 80%,
+    rgba(8, 7, 6, 0.86) 100%
+  );
+}
+
+.page {
+  position: relative;
+  z-index: 2;
+  width: min(36rem, 100%);
+  padding: var(--page-pad);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.25rem, 3vh, 2rem);
+}
+
+.identity {
+  font-weight: 400;
+  font-size: clamp(2rem, 1.4rem + 3.2vw, 3.25rem);
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: #F7F4ED;
+  text-shadow:
+    0 0 1.75rem rgba(8, 7, 6, 1),
+    0 0 0.5rem rgba(8, 7, 6, 0.95),
+    0 1px 3px rgba(8, 7, 6, 1);
+}
+
+.line {
+  max-width: 28rem;
+  color: #EDE8DE;
+  font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.1rem);
+  line-height: 1.7;
+  font-style: italic;
+  text-shadow:
+    0 0 1.5rem rgba(8, 7, 6, 1),
+    0 0 0.4rem rgba(8, 7, 6, 0.95),
+    0 1px 3px rgba(8, 7, 6, 1);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  margin-top: 0.5rem;
+  font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+}
+
+.links a {
+  color: var(--jet-link);
+  text-decoration: none;
+  padding: 0.55rem 0.35rem;
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.92;
+  transition: opacity 0.35s ease, color 0.35s ease;
+}
+
+.links a:hover,
+.links a:focus-visible {
+  opacity: 1;
+  color: #c4b0ef;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.links a:focus-visible {
+  outline: 1px solid var(--jet-link);
+  outline-offset: 3px;
+}
+
+.sep {
+  color: var(--jet-ink-dim);
+  opacity: 0.5;
+  user-select: none;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) {
+  .links {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .sep {
+    display: none;
+  }
+
+  .links a {
+    min-height: 2.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #field {
+    display: none;
+  }
+}
