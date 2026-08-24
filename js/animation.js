@@ -6,8 +6,6 @@
 (function () {
   "use strict";
 
-  const VOID = [5 / 255, 4 / 255, 3 / 255];
-
   const canvas = document.getElementById("field");
   if (!canvas) return;
 
@@ -22,18 +20,20 @@
 
   const gl =
     canvas.getContext("webgl", {
-      alpha: false,
+      alpha: true,
       antialias: false,
       depth: false,
       stencil: false,
+      premultipliedAlpha: true,
       preserveDrawingBuffer: false,
       powerPreference: "low-power",
     }) ||
     canvas.getContext("experimental-webgl", {
-      alpha: false,
+      alpha: true,
       antialias: false,
       depth: false,
       stencil: false,
+      premultipliedAlpha: true,
     });
 
   if (!gl) {
@@ -125,7 +125,9 @@
     "  col = mix(col, TERR,  edge * 0.32 + body * 0.10);",
     "",
     "  col = clamp(col, vec3(0.012), vec3(0.55));",
-    "  gl_FragColor = vec4(col, 1.0);",
+    "  /* Let spacetime fabric show through the void */",
+    "  float alpha = clamp(interior * 0.22 + body * 0.72 + edge * 0.95, 0.0, 0.88);",
+    "  gl_FragColor = vec4(col * alpha, alpha);",
     "}",
   ].join("\n");
 
@@ -358,7 +360,9 @@
     if (visible) startLoop();
   });
 
-  gl.clearColor(VOID[0], VOID[1], VOID[2], 1);
+  gl.clearColor(0, 0, 0, 0);
   gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   startLoop();
 })();

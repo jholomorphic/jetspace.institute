@@ -48,7 +48,7 @@ body.is-panning {
   user-select: none;
 }
 
-#field {
+#cosmos {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -58,9 +58,19 @@ body.is-panning {
   display: block;
 }
 
+#field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
+
 .page {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: min(36rem, 100%);
   padding: var(--page-pad);
   text-align: center;
@@ -137,7 +147,7 @@ body.is-panning {
   pointer-events: none;
 }
 
-.scaffold-link {
+.coming-link {
   margin-top: 0.75rem;
   font-family: var(--font-sans);
   font-size: 0.65rem;
@@ -145,19 +155,19 @@ body.is-panning {
   text-transform: uppercase;
 }
 
-.scaffold-link a {
+.coming-link a {
   color: rgba(255, 255, 255, 0.45);
   text-decoration: none;
   transition: color 0.35s ease;
 }
 
-.scaffold-link a:hover,
-.scaffold-link a:focus-visible {
+.coming-link a:hover,
+.coming-link a:focus-visible {
   color: rgba(255, 255, 255, 0.85);
 }
 
-/* Under-construction scaffold */
-.scaffold {
+/* Under-construction */
+.coming-soon {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -167,24 +177,24 @@ body.is-panning {
   padding: var(--page-pad);
   text-align: center;
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
-.scaffold h1 {
+.coming-soon h1 {
   font-weight: 400;
   font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
   color: #ffffff;
   letter-spacing: 0.02em;
 }
 
-.scaffold p {
+.coming-soon p {
   color: #ffffff;
   opacity: 0.8;
   font-style: italic;
   max-width: 26rem;
 }
 
-.scaffold .status {
+.coming-soon .status {
   font-family: var(--font-sans);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
@@ -192,19 +202,19 @@ body.is-panning {
   color: rgba(255, 255, 255, 0.5);
 }
 
-.scaffold .back {
+.coming-soon .back {
   margin-top: 1.5rem;
   font-family: var(--font-sans);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
 }
 
-.scaffold .back a {
+.coming-soon .back a {
   color: var(--jet-link);
   text-decoration: none;
 }
 
-.scaffold .back a:hover {
+.coming-soon .back a:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -225,6 +235,7 @@ body.is-panning {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #cosmos,
   #field {
     display: none;
   }
