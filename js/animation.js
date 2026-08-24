@@ -256,6 +256,14 @@
     gl.uniform1f(uScale, scale);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
+    /* Publish chart state for the starscape fiber coupling */
+    window.__jetspaceField = {
+      time: time,
+      scale: scale,
+      offsetX: offsetX,
+      offsetY: offsetY,
+    };
+
     raf = requestAnimationFrame(frame);
   }
 
