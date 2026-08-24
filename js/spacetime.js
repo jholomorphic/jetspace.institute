@@ -1,6 +1,6 @@
 /**
- * Subtle spacetime fabric — warped differential-geometric lattice + faint stars.
- * Canvas 2D (safe alongside the Mandelbrot WebGL layer). Global site background.
+ * Spacetime fabric — warped differential-geometric lattice + stars.
+ * Canvas 2D (safe alongside Mandelbrot WebGL). Global site background.
  */
 (function () {
   "use strict";
@@ -23,9 +23,10 @@
   }
 
   const VOID = "#050403";
-  const PURP = "rgba(107, 78, 174,";
-  const TERR = "rgba(184, 110, 64,";
-  const STAR = "rgba(232, 228, 220,";
+  const PURP = "rgba(140, 110, 200,";
+  const TERR = "rgba(200, 130, 80,";
+  const MIST = "rgba(200, 195, 188,";
+  const STAR = "rgba(240, 235, 225,";
 
   let w = 0;
   let h = 0;
@@ -36,16 +37,16 @@
   let visible = true;
 
   function seedStars() {
-    const count = Math.min(90, Math.floor((w * h) / 18000) + 40);
+    const count = Math.min(140, Math.floor((w * h) / 12000) + 55);
     stars = [];
     for (let i = 0; i < count; i++) {
       stars.push({
         x: Math.random(),
         y: Math.random(),
-        r: 0.4 + Math.random() * 1.1,
+        r: 0.55 + Math.random() * 1.35,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.15 + Math.random() * 0.35,
-        bright: 0.08 + Math.random() * 0.18,
+        speed: 0.12 + Math.random() * 0.4,
+        bright: 0.22 + Math.random() * 0.35,
       });
     }
   }
@@ -67,57 +68,55 @@
     seedStars();
   }
 
-  /** Soft warp — projection of a curved 4D chart into the plane */
   function warp(x, y, t) {
     const nx = x / w - 0.5;
     const ny = y / h - 0.5;
     const r2 = nx * nx + ny * ny;
-    const bend = 0.045 * Math.sin(t * 0.11 + r2 * 6.0);
-    const shear = 0.03 * Math.sin(t * 0.07 + ny * 4.0);
+    const bend = 0.06 * Math.sin(t * 0.11 + r2 * 5.5);
+    const shear = 0.04 * Math.sin(t * 0.07 + ny * 3.5);
     const wx = x + (ny * shear + nx * bend) * w;
-    const wy = y + (nx * bend * 0.8 - ny * shear * 0.5) * h;
+    const wy = y + (nx * bend * 0.85 - ny * shear * 0.55) * h;
     return [wx, wy];
   }
 
   function drawFabric(t) {
-    const step = Math.max(28, Math.floor(Math.min(w, h) / 22));
-    ctx.lineWidth = Math.max(0.6, dpr * 0.55);
+    const step = Math.max(22, Math.floor(Math.min(w, h) / 26));
+    ctx.lineWidth = Math.max(1.0, dpr * 0.85);
 
-    // Spatial slices (bundle base)
     for (let x = -step; x < w + step; x += step) {
       ctx.beginPath();
-      for (let y = 0; y <= h; y += 6) {
-        const p = warp(x + 4 * Math.sin(t * 0.05 + y * 0.008), y, t);
+      for (let y = 0; y <= h; y += 5) {
+        const p = warp(x + 5 * Math.sin(t * 0.05 + y * 0.008), y, t);
         if (y === 0) ctx.moveTo(p[0], p[1]);
         else ctx.lineTo(p[0], p[1]);
       }
-      ctx.strokeStyle = PURP + (0.045 + 0.02 * Math.sin(t * 0.08 + x * 0.01)) + ")";
+      ctx.strokeStyle =
+        PURP + (0.14 + 0.06 * Math.sin(t * 0.08 + x * 0.01)) + ")";
       ctx.stroke();
     }
 
-    // Temporal fibers (transverse sections)
     for (let y = -step; y < h + step; y += step) {
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 6) {
-        const p = warp(x, y + 3 * Math.cos(t * 0.06 + x * 0.007), t);
+      for (let x = 0; x <= w; x += 5) {
+        const p = warp(x, y + 4 * Math.cos(t * 0.06 + x * 0.007), t);
         if (x === 0) ctx.moveTo(p[0], p[1]);
         else ctx.lineTo(p[0], p[1]);
       }
-      ctx.strokeStyle = TERR + (0.035 + 0.015 * Math.cos(t * 0.09 + y * 0.01)) + ")";
+      ctx.strokeStyle =
+        TERR + (0.11 + 0.05 * Math.cos(t * 0.09 + y * 0.01)) + ")";
       ctx.stroke();
     }
 
-    // Diagonal jet sections — very faint
-    ctx.lineWidth = Math.max(0.5, dpr * 0.4);
-    for (let i = -8; i < 16; i++) {
-      const o = i * step * 1.35;
+    ctx.lineWidth = Math.max(0.75, dpr * 0.65);
+    for (let i = -10; i < 18; i++) {
+      const o = i * step * 1.25;
       ctx.beginPath();
-      for (let s = -h; s < w + h; s += 8) {
+      for (let s = -h; s < w + h; s += 7) {
         const p = warp(s + o, s * 0.55 + h * 0.2, t * 0.9);
         if (s === -h) ctx.moveTo(p[0], p[1]);
         else ctx.lineTo(p[0], p[1]);
       }
-      ctx.strokeStyle = PURP + "0.025)";
+      ctx.strokeStyle = MIST + "0.07)";
       ctx.stroke();
     }
   }
@@ -125,12 +124,8 @@
   function drawStars(t) {
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
-      const tw =
-        s.bright *
-        (0.55 + 0.45 * Math.sin(t * s.speed + s.phase));
-      const x = s.x * w;
-      const y = s.y * h;
-      const p = warp(x, y, t * 0.6);
+      const tw = s.bright * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+      const p = warp(s.x * w, s.y * h, t * 0.6);
       ctx.beginPath();
       ctx.arc(p[0], p[1], s.r * dpr, 0, Math.PI * 2);
       ctx.fillStyle = STAR + tw + ")";
@@ -147,7 +142,6 @@
 
     ctx.fillStyle = VOID;
     ctx.fillRect(0, 0, w, h);
-
     drawFabric(t);
     drawStars(t);
 

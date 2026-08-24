@@ -126,7 +126,7 @@
     "",
     "  col = clamp(col, vec3(0.012), vec3(0.55));",
     "  /* Let spacetime fabric show through the void */",
-    "  float alpha = clamp(interior * 0.22 + body * 0.72 + edge * 0.95, 0.0, 0.88);",
+    "  float alpha = clamp(interior * 0.08 + body * 0.45 + edge * 0.75, 0.0, 0.72);",
     "  gl_FragColor = vec4(col * alpha, alpha);",
     "}",
   ].join("\n");
