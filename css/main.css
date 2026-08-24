@@ -1,12 +1,15 @@
 /* Jetspace Institute — noir theme */
 
 :root {
-  --jet-void: #080706;
-  --jet-ink: #F2EEE6;
-  --jet-ink-dim: #E0DBD0;
-  --jet-link: #B9A0E8;
+  --jet-void: #050403;
+  --jet-ink: #ffffff;
+  --jet-ink-dim: #f0ebe3;
+  --jet-link: #c4b0ef;
   --jet-accent: #D4895A;
   --page-pad: clamp(1.5rem, 6vw, 4rem);
+  --font-serif: "TeX Gyre Pagella", "Palatino Linotype", Palatino, "Book Antiqua",
+    "Iowan Old Style", Baskerville, Georgia, serif;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
 }
 
 *,
@@ -30,8 +33,7 @@ body {
   width: 100%;
   background: var(--jet-void);
   color: var(--jet-ink);
-  font-family: "TeX Gyre Pagella", "Palatino Linotype", Palatino, "Book Antiqua",
-    "Iowan Old Style", "Apple Garamond", Baskerville, Georgia, serif;
+  font-family: var(--font-serif);
   font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.2rem);
   line-height: 1.65;
   overflow-x: hidden;
@@ -39,6 +41,11 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+}
+
+body.is-panning {
+  cursor: grabbing;
+  user-select: none;
 }
 
 #field {
@@ -51,33 +58,9 @@ body {
   display: block;
 }
 
-/* Full-viewport vignette — spans the entire site, eases into the center */
-.vignette {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(
-    circle farthest-corner at 50% 50%,
-    rgba(8, 7, 6, 0) 0%,
-    rgba(8, 7, 6, 0.04) 16%,
-    rgba(8, 7, 6, 0.12) 32%,
-    rgba(8, 7, 6, 0.26) 48%,
-    rgba(8, 7, 6, 0.44) 64%,
-    rgba(8, 7, 6, 0.64) 80%,
-    rgba(8, 7, 6, 0.86) 100%
-  );
-}
-
 .page {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   width: min(36rem, 100%);
   padding: var(--page-pad);
   text-align: center;
@@ -92,23 +75,23 @@ body {
   font-size: clamp(2rem, 1.4rem + 3.2vw, 3.25rem);
   letter-spacing: 0.02em;
   line-height: 1.2;
-  color: #F7F4ED;
-  text-shadow:
-    0 0 1.75rem rgba(8, 7, 6, 1),
-    0 0 0.5rem rgba(8, 7, 6, 0.95),
-    0 1px 3px rgba(8, 7, 6, 1);
+  color: #ffffff;
+  text-shadow: 0 1px 18px rgba(5, 4, 3, 0.85);
+}
+
+.identity a {
+  color: inherit;
+  text-decoration: none;
 }
 
 .line {
   max-width: 28rem;
-  color: #EDE8DE;
+  color: #ffffff;
   font-size: clamp(0.95rem, 0.9rem + 0.25vw, 1.1rem);
   line-height: 1.7;
   font-style: italic;
-  text-shadow:
-    0 0 1.5rem rgba(8, 7, 6, 1),
-    0 0 0.4rem rgba(8, 7, 6, 0.95),
-    0 1px 3px rgba(8, 7, 6, 1);
+  opacity: 0.92;
+  text-shadow: 0 1px 14px rgba(5, 4, 3, 0.9);
 }
 
 .links {
@@ -118,7 +101,7 @@ body {
   align-items: center;
   gap: 0.35rem 0.55rem;
   margin-top: 0.5rem;
-  font-family: "Helvetica Neue", Helvetica, Arial, ui-sans-serif, sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: lowercase;
@@ -138,7 +121,7 @@ body {
 .links a:hover,
 .links a:focus-visible {
   opacity: 1;
-  color: #c4b0ef;
+  color: #ddd0f7;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -149,10 +132,81 @@ body {
 }
 
 .sep {
-  color: var(--jet-ink-dim);
-  opacity: 0.5;
+  color: rgba(255, 255, 255, 0.45);
   user-select: none;
   pointer-events: none;
+}
+
+.scaffold-link {
+  margin-top: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.scaffold-link a {
+  color: rgba(255, 255, 255, 0.45);
+  text-decoration: none;
+  transition: color 0.35s ease;
+}
+
+.scaffold-link a:hover,
+.scaffold-link a:focus-visible {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Under-construction scaffold */
+.scaffold {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: var(--page-pad);
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.scaffold h1 {
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.scaffold p {
+  color: #ffffff;
+  opacity: 0.8;
+  font-style: italic;
+  max-width: 26rem;
+}
+
+.scaffold .status {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.scaffold .back {
+  margin-top: 1.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.scaffold .back a {
+  color: var(--jet-link);
+  text-decoration: none;
+}
+
+.scaffold .back a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 @media (max-width: 480px) {

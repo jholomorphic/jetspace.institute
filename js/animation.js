@@ -1,12 +1,12 @@
 /**
  * Mandelbrotial sections of bundles in a jetspace
- * Dark field — clear Mandelbrot, local mouse time-acceleration (no glow),
- * global scroll / pinch zoom. WebGL1 / GLSL ES 1.00. One fractal pass.
+ * Dark field — scroll/pinch zoom under cursor; drag to pan when zoomed.
+ * View stays fixed between interactions. WebGL1 / GLSL ES 1.00.
  */
 (function () {
   "use strict";
 
-  const VOID = [8 / 255, 7 / 255, 6 / 255];
+  const VOID = [5 / 255, 4 / 255, 3 / 255];
 
   const canvas = document.getElementById("field");
   if (!canvas) return;
@@ -14,8 +14,6 @@
   const reduced =
     window.matchMedia &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const touch =
-    window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
 
   if (reduced) {
     canvas.style.display = "none";
@@ -55,16 +53,15 @@
     "",
     "uniform vec2 u_res;",
     "uniform float u_time;",
-    "uniform vec2 u_mouse;",
-    "uniform float u_interact;",
+    "uniform vec2 u_offset;",
     "uniform float u_scale;",
     "",
-    "const vec3 VOIDC = vec3(0.031, 0.027, 0.024);",
-    "const vec3 INSET = vec3(0.045, 0.038, 0.055);",
-    "const vec3 PURP  = vec3(0.72, 0.58, 0.92);",
-    "const vec3 PURP2 = vec3(0.40, 0.28, 0.64);",
-    "const vec3 TERR  = vec3(0.88, 0.58, 0.38);",
-    "const vec3 TERR2 = vec3(0.62, 0.36, 0.22);",
+    "const vec3 VOIDC = vec3(0.020, 0.016, 0.012);",
+    "const vec3 INSET = vec3(0.028, 0.024, 0.032);",
+    "const vec3 PURP  = vec3(0.55, 0.42, 0.72);",
+    "const vec3 PURP2 = vec3(0.28, 0.18, 0.42);",
+    "const vec3 TERR  = vec3(0.62, 0.38, 0.24);",
+    "const vec3 TERR2 = vec3(0.40, 0.24, 0.14);",
     "",
     "vec2 mandel(vec2 c) {",
     "  vec2 z = vec2(0.0);",
@@ -84,16 +81,8 @@
     "",
     "void main() {",
     "  vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);",
-    "  float t0 = u_time * 0.009;",
+    "  float t = u_time * 0.009;",
     "",
-    "  /* Soft radius around cursor — evolution faster here (no glow) */",
-    "  vec2 mUV = (u_mouse - 0.5 * u_res) / min(u_res.x, u_res.y);",
-    "  float md = length(uv - mUV);",
-    "  float influence = u_interact * smoothstep(0.42, 0.0, md);",
-    "  influence *= influence;",
-    "  float t = t0 * (1.0 + 4.5 * influence);",
-    "",
-    "  /* Slow orbit: classic Mandelbrot → gentle filament approach */",
     "  float phase = t * 0.55;",
     "  float zoom = mix(0.95, 2.6, 0.5 + 0.5 * sin(phase * 0.65));",
     "  float ang = t * 0.12;",
@@ -109,10 +98,8 @@
     "  float deepen = smoothstep(1.2, 2.4, zoom);",
     "  center = mix(center, deep, deepen * 0.85);",
     "",
-    "  /* Global user scale, pivoted on the mouse (local zoom) */",
     "  float scale = max(u_scale, 1.0);",
-    "  vec2 pivot = mUV;",
-    "  vec2 uvZ = pivot + (uv - pivot) / scale;",
+    "  vec2 uvZ = u_offset + uv / scale;",
     "  vec2 base = R * (uvZ * (1.35 / zoom));",
     "  base.x += 0.10 * sin(t * 0.28 + uvZ.y * 1.2) * base.y;",
     "",
@@ -131,12 +118,13 @@
     "",
     "  vec3 col = VOIDC;",
     "  col = mix(col, INSET, interior);",
-    "  col = mix(col, PURP2, body * 0.80);",
-    "  col = mix(col, PURP,  edge * 0.95 + body * 0.32);",
-    "  col = mix(col, TERR2, far * 0.42);",
-    "  col = mix(col, TERR,  edge * 0.55 + body * 0.16);",
+    "  /* Dimmer field so white type stays readable */",
+    "  col = mix(col, PURP2, body * 0.48);",
+    "  col = mix(col, PURP,  edge * 0.55 + body * 0.18);",
+    "  col = mix(col, TERR2, far * 0.28);",
+    "  col = mix(col, TERR,  edge * 0.32 + body * 0.10);",
     "",
-    "  col = clamp(col, vec3(0.02), vec3(0.92));",
+    "  col = clamp(col, vec3(0.012), vec3(0.55));",
     "  gl_FragColor = vec4(col, 1.0);",
     "}",
   ].join("\n");
@@ -181,24 +169,24 @@
   const aPos = gl.getAttribLocation(prog, "a_pos");
   const uRes = gl.getUniformLocation(prog, "u_res");
   const uTime = gl.getUniformLocation(prog, "u_time");
-  const uMouse = gl.getUniformLocation(prog, "u_mouse");
-  const uInteract = gl.getUniformLocation(prog, "u_interact");
+  const uOffset = gl.getUniformLocation(prog, "u_offset");
   const uScale = gl.getUniformLocation(prog, "u_scale");
 
-  /* Scroll / pinch zoom — 1 = initial view; hard max keeps float math clean */
   const SCALE_MIN = 1;
   const SCALE_MAX = 256;
   let scale = 1;
-  let scaleTarget = 1;
+  let offsetX = 0;
+  let offsetY = 0;
 
   let w = 0;
   let h = 0;
-  let mouseX = window.innerWidth * 0.5;
-  let mouseY = window.innerHeight * 0.5;
-  let interact = 0;
   let start = performance.now();
   let raf = 0;
   let visible = true;
+
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
@@ -217,14 +205,36 @@
     gl.viewport(0, 0, w, h);
   }
 
-  function applyZoomDelta(deltaY) {
-    if (!isFinite(deltaY) || deltaY === 0) return;
-    const factor = Math.exp(-deltaY * 0.0016);
+  function clientToUV(cx, cy) {
+    const minSide = Math.min(window.innerWidth, window.innerHeight);
+    return [
+      (cx - window.innerWidth * 0.5) / minSide,
+      -(cy - window.innerHeight * 0.5) / minSide,
+    ];
+  }
+
+  function zoomAt(cx, cy, factor) {
     if (!isFinite(factor) || factor <= 0) return;
-    scaleTarget = Math.min(
+    const newScale = Math.min(
       SCALE_MAX,
-      Math.max(SCALE_MIN, scaleTarget * factor)
+      Math.max(SCALE_MIN, scale * factor)
     );
+    if (newScale === scale) return;
+
+    const uv = clientToUV(cx, cy);
+    offsetX = offsetX + uv[0] * (1 / scale - 1 / newScale);
+    offsetY = offsetY + uv[1] * (1 / scale - 1 / newScale);
+    scale = newScale;
+
+    if (scale <= SCALE_MIN + 1e-9) {
+      scale = SCALE_MIN;
+      offsetX = 0;
+      offsetY = 0;
+    }
+  }
+
+  function isInteractiveTarget(el) {
+    return !!(el && el.closest && el.closest("a, button, input, textarea, select, label"));
   }
 
   function frame(now) {
@@ -234,23 +244,13 @@
     }
     const time = (now - start) / 1000;
 
-    scale += (scaleTarget - scale) * 0.18;
-    if (Math.abs(scaleTarget - scale) < 1e-6 * Math.max(scale, 1)) {
-      scale = scaleTarget;
-    }
-
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.enableVertexAttribArray(aPos);
     gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
     gl.uniform2f(uRes, w, h);
     gl.uniform1f(uTime, time);
-    gl.uniform2f(
-      uMouse,
-      mouseX * (w / Math.max(window.innerWidth, 1)),
-      (1 - mouseY / Math.max(window.innerHeight, 1)) * h
-    );
-    gl.uniform1f(uInteract, interact);
+    gl.uniform2f(uOffset, offsetX, offsetY);
     gl.uniform1f(uScale, scale);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
@@ -264,36 +264,56 @@
   resize();
   window.addEventListener("resize", resize, { passive: true });
 
-  if (!touch) {
-    window.addEventListener(
-      "pointermove",
-      function (e) {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        interact = 1;
-      },
-      { passive: true }
-    );
-    window.addEventListener(
-      "pointerleave",
-      function () {
-        interact = 0;
-      },
-      { passive: true }
-    );
-  }
-
   window.addEventListener(
     "wheel",
     function (e) {
       e.preventDefault();
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      interact = 1;
-      applyZoomDelta(e.deltaY);
+      const factor = Math.exp(-e.deltaY * 0.0016);
+      zoomAt(e.clientX, e.clientY, factor);
     },
     { passive: false }
   );
+
+  window.addEventListener(
+    "pointerdown",
+    function (e) {
+      if (scale <= 1.01) return;
+      if (e.button !== 0) return;
+      if (isInteractiveTarget(e.target)) return;
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      document.body.classList.add("is-panning");
+      try {
+        e.target.setPointerCapture && e.target.setPointerCapture(e.pointerId);
+      } catch (_) {}
+    },
+    { passive: true }
+  );
+
+  window.addEventListener(
+    "pointermove",
+    function (e) {
+      if (!dragging) return;
+      const prev = clientToUV(lastX, lastY);
+      const curr = clientToUV(e.clientX, e.clientY);
+      offsetX += (prev[0] - curr[0]) / scale;
+      offsetY += (prev[1] - curr[1]) / scale;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    },
+    { passive: true }
+  );
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove("is-panning");
+  }
+
+  window.addEventListener("pointerup", endDrag, { passive: true });
+  window.addEventListener("pointercancel", endDrag, { passive: true });
+  window.addEventListener("pointerleave", endDrag, { passive: true });
 
   let pinchDist = 0;
   window.addEventListener(
@@ -303,9 +323,7 @@
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         pinchDist = Math.hypot(dx, dy) || 1;
-        mouseX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
-        mouseY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
-        interact = 1;
+        dragging = false;
       }
     },
     { passive: true }
@@ -320,14 +338,10 @@
       const d = Math.hypot(dx, dy) || 1;
       const ratio = d / pinchDist;
       pinchDist = d;
-      mouseX = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
-      mouseY = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
-      interact = 1;
       if (!isFinite(ratio) || ratio <= 0) return;
-      scaleTarget = Math.min(
-        SCALE_MAX,
-        Math.max(SCALE_MIN, scaleTarget * ratio)
-      );
+      const mx = (e.touches[0].clientX + e.touches[1].clientX) * 0.5;
+      const my = (e.touches[0].clientY + e.touches[1].clientY) * 0.5;
+      zoomAt(mx, my, ratio);
     },
     { passive: false }
   );
